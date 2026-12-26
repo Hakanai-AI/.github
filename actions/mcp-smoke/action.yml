@@ -58,9 +58,9 @@ runs:
         path: |
           ${{ env.GOMODCACHE }}
           ${{ env.GOCACHE }}
-        key: setup-go-${{ runner.os }}-go-${{ env.GOVERSION }}-${{ hashFiles('go.sum') }}
+        key: setup-go-${{ runner.os }}-${{ runner.arch }}-go-${{ env.GOVERSION }}-${{ hashFiles('go.sum') }}
         restore-keys: |
-          setup-go-${{ runner.os }}-
+          setup-go-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Configure private module access
       shell: bash
