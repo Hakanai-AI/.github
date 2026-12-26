@@ -43,9 +43,11 @@ if echo "$STDERR_CONTENT" | grep -q "flag provided but not defined"; then
     exit 1
 fi
 
-# Accept: 0 (clean exit on stdin EOF), 124 (timeout after response), 141 (SIGPIPE from grep -m1).
-if [[ $EXIT_CODE -ne 0 && $EXIT_CODE -ne 124 && $EXIT_CODE -ne 141 ]]; then
+# Accept: 0 (clean exit on stdin EOF), 124 (timeout after response), and SIGPIPE
+# from grep -m1: 141 (128+13) from GNU timeout, 13 from the timeout on ubuntu-26.04.
+if [[ $EXIT_CODE -ne 0 && $EXIT_CODE -ne 124 && $EXIT_CODE -ne 141 && $EXIT_CODE -ne 13 ]]; then
     echo "[smoke] FAIL: binary exited with unexpected code $EXIT_CODE"
+    echo "[smoke] response: ${RESPONSE:-<none>}"
     echo "[smoke] stderr:"
     echo "$STDERR_CONTENT"
     exit 1
