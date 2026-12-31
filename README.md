@@ -16,14 +16,24 @@ commit, so a failure blocks a bad dist from shipping:
 
 ```yaml
 - name: Conformance check (block incomplete/stale dist)
-  uses: Hakanai-AI/.github/.github/actions/dist-conformance@v1
+  uses: Hakanai-AI/.github/actions/dist-conformance@main
   with:
     dist_dir: dist
     source_plugin_json: .claude-plugin/plugin.json
     expected_version: ${{ steps.version.outputs.version }}
 ```
 
-Pin to a tag (`@v1`), never `@main` — these are org-wide blast radius.
+Reference `@main`. These have org-wide blast radius, so that is a deliberate
+choice rather than an oversight: a change here is fixed **forward**, and a tag
+nobody advances silently freezes the whole fleet on old CI. `v1` was left behind
+exactly that way — 18 commits over roughly six months, and six of these workflows
+and actions did not exist at it — so the earlier "pin to a tag" advice could not
+be followed without breaking consumers. See ops#310 and ops#393.
+
+A bad change here turns consumers' CI **red**, which blocks merges rather than
+shipping anything: loud and recoverable. The exception worth knowing is
+`auto-approve.yml`, whose failure mode is instead a Dependabot PR auto-merging
+when it should not. Treat edits to that file with more care than the rest.
 
 ## Access
 
